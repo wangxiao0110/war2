@@ -842,7 +842,7 @@ class Game {
 
     // Spawn player
     const px = 12 * CELL + (CELL - TANK_SIZE) / 2;
-    const py = 24 * CELL + (CELL - TANK_SIZE) / 2;
+    const py = 23 * CELL + (CELL - TANK_SIZE) / 2;
     this.player = new Tank(px, py, UP, true);
     this.player.shieldFrames = 120;
 
@@ -918,7 +918,7 @@ class Game {
       if (this.playerRespawnTimer === 0 && this.lives > 0) {
         this.lives--;
         const px = 12 * CELL + (CELL - TANK_SIZE) / 2;
-        const py = 24 * CELL + (CELL - TANK_SIZE) / 2;
+        const py = 23 * CELL + (CELL - TANK_SIZE) / 2;
         this.player = new Tank(px, py, UP, true);
         this.player.shieldFrames = 120;
 
