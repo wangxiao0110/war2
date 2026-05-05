@@ -785,7 +785,8 @@ function drawSidebar(gameState) {
   ctx.fillText('剩余敌军', cx, yy); yy += 20;
   ctx.fillStyle = '#f44336';
   ctx.font = 'bold 28px Arial';
-  ctx.fillText('× ' + gameState.totalEnemies, cx, yy); yy += 30;
+  const _remaining = (gameState.totalEnemies - gameState.enemiesSpawned) + gameState.enemies.length;
+  ctx.fillText('× ' + _remaining, cx, yy); yy += 30;
 
   // Enemy icons (small red squares)
   const maxShow = 6;
@@ -856,9 +857,9 @@ class Game {
     if (this.enemies.length >= this.maxActiveEnemies) return false;
 
     const spawnPoints = [
-      { x: 1 * CELL, y: -CELL },
-      { x: 11 * CELL, y: -CELL },
-      { x: 21 * CELL, y: -CELL },
+      { x: 1 * CELL, y: 0 },
+      { x: 11 * CELL, y: 0 },
+      { x: 21 * CELL, y: 0 },
     ];
 
     // Pick a random spawn point that's not occupied
@@ -1013,15 +1014,16 @@ class Game {
       }
     }
 
+    // --- Base destroyed check ---
+    if (!this.baseAlive) {
+      this.gameOver = true;
+      return;
+    }
+
     // --- Win check ---
     if (this.enemiesSpawned >= this.totalEnemies && this.enemies.length === 0) {
       this.won = true;
       return;
-    }
-
-    // --- Base destroyed check ---
-    if (!this.baseAlive) {
-      this.gameOver = true;
     }
   }
 
@@ -1118,7 +1120,8 @@ function gameLoop() {
   }
 
   if (currentGame.won) {
-    // wait for Enter key
+    // Stop loop, wait for Enter
+    return;
   }
 
   animId = requestAnimationFrame(gameLoop);
@@ -1126,16 +1129,18 @@ function gameLoop() {
 
 // ============ EVENT HANDLERS ============
 document.addEventListener('keydown', e => {
+  // Handle Enter-to-advance before setting keys
+  if (currentGame && currentGame.won && e.code === 'Enter') {
+    e.preventDefault();
+    currentGame.wave++;
+    currentGame.initWave();
+    animId = requestAnimationFrame(gameLoop);
+    return;
+  }
+
   keys[e.code] = true;
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
     e.preventDefault();
-  }
-
-  if (currentGame && currentGame.won && e.code === 'Enter') {
-    currentGame.wave++;
-    currentGame.initWave();
-    if (animId) cancelAnimationFrame(animId);
-    animId = requestAnimationFrame(gameLoop);
   }
 });
 
